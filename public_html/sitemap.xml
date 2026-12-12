@@ -1,0 +1,16 @@
+<?php
+/* Served at /sitemap.xml (see .htaccess). Main pages + every visible package page. */
+require_once __DIR__ . '/includes/config.php';
+header('Content-Type: application/xml; charset=UTF-8');
+$xml = (string) file_get_contents(__DIR__ . '/includes/sitemap-base.xml');
+$today = date('Y-m-d');
+$add = "  <url>\n    <loc>" . SITE_URL . "/packages/</loc>\n    <lastmod>$today</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.9</priority>\n  </url>\n";
+foreach (all_packages(true) as $p) {
+    $add .= "  <url>\n    <loc>" . e(package_url($p, true)) . "</loc>\n    <lastmod>$today</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n";
+    $imgs = array_unique(array_merge([$p['image']], $p['gallery'] ?? []));
+    foreach ($imgs as $img) {
+        $add .= "    <image:image>\n      <image:loc>" . SITE_URL . '/images/' . e($img) . "</image:loc>\n      <image:title>" . e($p['name']) . "</image:title>\n    </image:image>\n";
+    }
+    $add .= "  </url>\n";
+}
+echo str_replace('</urlset>', $add . '</urlset>', $xml);
