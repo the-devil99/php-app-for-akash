@@ -1,4 +1,22 @@
-<?php require_once __DIR__ . '/includes/config.php'; http_response_code(404); ?>
+<?php
+/*
+ * Safety net: if the server did not apply the /packages/ rules in .htaccess,
+ * Apache sends those visitors here. Serve the right package page instead of a 404.
+ */
+if (!defined('IN_404_FALLBACK')) {
+    define('IN_404_FALLBACK', true);
+    $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
+    if (preg_match('#^/packages/?$#', $path) && is_file(__DIR__ . '/packages.php')) {
+        http_response_code(200); require __DIR__ . '/packages.php'; exit;
+    }
+    if (preg_match('#^/packages/([a-z0-9-]+)/?$#i', $path, $m) && is_file(__DIR__ . '/package.php')) {
+        $_GET['slug'] = strtolower($m[1]);
+        http_response_code(200); require __DIR__ . '/package.php'; exit;
+    }
+}
+require_once __DIR__ . '/includes/config.php';
+http_response_code(404);
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
